@@ -51,7 +51,8 @@ var (
 	TopBarTitle    = s.Of(s.FontSize(15), s.FontWeight(s.Semibold), s.TextColor(s.Palette.Text))
 	TopBarSubtitle = s.Of(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 	WindowControls = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(2))
-	WindowControl  = s.Of(s.Width(32), s.Height(28), s.Radius(7), s.BorderWidth(0), s.Background(s.Transparent),
+	WindowControl  = s.Of(s.Width(32), s.Height(28), s.Padding(0), s.Radius(7), s.BorderWidth(0), s.Background(s.Transparent),
+		s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.Center),
 		s.TextColor(s.Palette.TextMuted),
 		s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)),
 		s.Pressed(s.Background(s.Palette.SurfacePressed)))
@@ -135,7 +136,8 @@ var (
 		s.Hover(s.Background(s.LightDark(s.Hex("#FEF3F2"), s.Hex("#3A1D1D")))),
 		s.Pressed(s.Background(s.LightDark(s.Hex("#FDE3E1"), s.Hex("#4A2222")))))
 	BtnSmall = s.Of(s.Padding(6, 10), s.Radius(7), s.FontSize(12), s.FontWeight(s.Medium))
-	BtnIcon  = s.Of(s.Width(30), s.Height(28), s.Radius(7), s.BorderWidth(0), s.Background(s.Transparent),
+	BtnIcon  = s.Of(s.Width(30), s.Height(28), s.Padding(0), s.Radius(7), s.BorderWidth(0), s.Background(s.Transparent),
+		s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.Center),
 		s.TextColor(s.Palette.TextMuted),
 		s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)),
 		s.Pressed(s.Background(s.Palette.SurfacePressed)))
