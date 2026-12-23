@@ -1,0 +1,17 @@
+# 构建产物
+/dist/
+/build/
+/.mygo/
+mygo_windows_*.syso
+
+# 自动更新签名私钥（请勿提交）
+mygo-update.key
+
+# 测试与临时目录
+/_tmp/
+*.test
+*.out
+
+# 系统文件
+.DS_Store
+Thumbs.db

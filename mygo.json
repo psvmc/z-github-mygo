@@ -1,0 +1,24 @@
+{
+  "name": "GitHub 连通助手",
+  "slug": "github-connect-helper",
+  "identifier": "com.mygo.githubconnect",
+  "version": "0.1.0",
+  "out": "dist",
+  "icon": "resources/icon.png",
+  "copyright": "© 2026 GitHub 连通助手",
+  "windows": {
+    "displayName": "GitHub 连通助手",
+    "installDirName": "GitHubConnectHelper"
+  },
+  "linux": {
+    "webview": false,
+    "comment": "检测 GitHub 接口连通性并管理 hosts 映射的桌面工具"
+  },
+  "updates": {
+    "publicKey": "PM47KaRo3cRYG2oGJFIytRxjwgmwEyZpSpOSdvE51v4=",
+    "github": "psvmc/z-github-mygo",
+    "tagPrefix": "v"
+  },
+  "ios": { "minimumSystemVersion": "17.0" },
+  "android": { "minSdk": 26 }
+}
