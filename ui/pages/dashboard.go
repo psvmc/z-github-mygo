@@ -19,36 +19,43 @@ func Dashboard(st *State) {
 	slowCount := countByStatus(st, model.StatusSlow)
 	failCount := countByStatus(st, model.StatusFail)
 	totalCount := ui.NewMemo(func() int { return len(st.Results.Get()) })
-	summaryText := ui.NewMemo(func() string {
-		return "正常 " + strconv.Itoa(okCount.Get()) + " · 较慢 " +
-			strconv.Itoa(slowCount.Get()) + " · 异常 " + strconv.Itoa(failCount.Get())
-	})
 
 	ui.Column().Style(styles.Page).Children(func() {
-		components.SectionHeader("接口连通性检测",
-			"并发检测 GitHub 主站、API、代码下载与资源域名，帮助定位访问异常",
+		components.SectionHeader("连接检测",
+			"实时验证 GitHub 核心服务与资源域名的真实可访问性，检测结果按实际资源响应判定",
 			func() {
-				ui.PrimaryButton("重新检测").Disabled(st.Checking).OnClick(func() { st.RunCheck(c) })
+				components.PrimaryIconButton(components.Refresh, "重新检测", func() { st.RunCheck(c) }).
+					Disabled(st.Checking)
 			})
 		ui.Column().Style(styles.StatGrid).Children(func() {
-			statCard("接口总数", totalCount, "info")
-			statCard("连接正常", okCount, "ok")
-			statCard("响应较慢", slowCount, "slow")
-			statCard("连接异常", failCount, "fail")
+			components.StatCard(components.Layers, "接口总数", totalCount, "GitHub 相关域名", "blue")
+			components.StatCard(components.CheckCircle, "连接正常", okCount, "响应符合预期", "ok")
+			components.StatCard(components.Clock, "响应较慢", slowCount, "延迟高于 1.5 秒", "slow")
+			components.StatCard(components.Alert, "连接异常", failCount, "需要更换解析 IP", "fail")
 		})
-		components.SoftCard(func() {
-			ui.Row().Style(styles.Row, s.Gap(8)).Children(func() {
+		ui.Row().Style(styles.SummaryCard, s.Justify(s.SpaceBetween), s.Width(s.Fill)).Children(func() {
+			ui.Row().Style(styles.RowNoWrap, s.Gap(10)).Children(func() {
 				ui.Show(st.Checking, func() {
-					ui.Spinner()
-					ui.Text("正在并发检测 GitHub 接口，结果会逐项更新…").Style(styles.Body)
+					ui.Spinner().Style(s.Width(15), s.Height(15))
+					ui.Text("正在逐个检测 9 个接口，结果会实时更新…").Style(styles.Body, s.FontWeight(s.Medium))
 				}, func() {
+					ui.Box().Style(s.Width(8), s.Height(8), s.Radius(999), s.Background(s.Palette.Success))
 					ui.Text(func() string {
-						return "上次检测：" + util.TimeLabel(st.CheckedAt.Get()) + " · " + summaryText.Get()
-					}).Style(styles.Body)
+						return "上次检测 " + util.TimeLabel(st.CheckedAt.Get())
+					}).Style(styles.Body, s.FontWeight(s.Medium))
+					ui.Text(func() string {
+						return "正常 " + strconv.Itoa(okCount.Get()) + " · 较慢 " +
+							strconv.Itoa(slowCount.Get()) + " · 异常 " + strconv.Itoa(failCount.Get())
+					}).Style(styles.Subtitle)
 				})
 			})
+			components.GhostButton("前往 Hosts 管理", func() { st.Router.Push("/hosts") })
 		})
-		ui.Column().Style(s.Gap(10)).Children(func() {
+		ui.Row().Style(styles.RowNoWrap, s.Justify(s.SpaceBetween), s.Width(s.Fill)).Children(func() {
+			ui.Text("接口列表").Style(styles.CardTitle)
+			ui.Text("按真实资源校验，400 或重定向均判定为异常").Style(styles.Caption)
+		})
+		components.ListCard(func() {
 			ui.For(st.Results, func(r model.CheckResult) string { return r.Endpoint.ID }, func(r model.CheckResult) {
 				components.EndpointRow(r)
 			})
@@ -65,24 +72,5 @@ func countByStatus(st *State, status model.CheckStatus) *ui.Memo[int] {
 			}
 		}
 		return n
-	})
-}
-
-func statCard(label string, value *ui.Memo[int], tone string) ui.Element {
-	toneStyle := styles.ChipInfo
-	switch tone {
-	case "ok":
-		toneStyle = styles.ChipOK
-	case "slow":
-		toneStyle = styles.ChipSlow
-	case "fail":
-		toneStyle = styles.ChipFail
-	}
-	return ui.Column().Style(styles.StatCard).Children(func() {
-		ui.Row().Style(styles.Row, s.Justify(s.SpaceBetween)).Children(func() {
-			ui.Text(label).Style(styles.Subtitle)
-			ui.Text(" ").Style(toneStyle)
-		})
-		ui.Textf("%d", value).Style(styles.StatValue)
 	})
 }

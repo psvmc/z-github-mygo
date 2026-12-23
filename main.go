@@ -15,7 +15,12 @@ import (
 func main() {
 	util.InitConsole()
 	log.SetFlags(log.LstdFlags)
-	mygo.Use(updater.Plugin)
+	mygo.Use(updater.New(updater.Options{
+		Language: "zh-Hans",
+		ErrorDetail: func(error) string {
+			return "请检查网络连接后重试；若仍失败，可前往发布页手动下载最新版本。"
+		},
+	}))
 	log.Printf("正在启动 %s…", Title)
 
 	mygo.App.WhenReady(func() {
@@ -29,14 +34,17 @@ func main() {
 			}
 		})
 		st := pages.NewState(store)
-		mygo.NewWindow(mygo.WindowOptions{
-			Title:     Title,
-			Width:     980,
-			Height:    680,
-			MinWidth:  760,
-			MinHeight: 520,
-			StateKey:  "main",
-			Content:   ui.View(func() { appView(st) }),
+		var win *mygo.Window
+		win = mygo.NewWindow(mygo.WindowOptions{
+			Title:             Title,
+			Width:             1040,
+			Height:            720,
+			MinWidth:          800,
+			MinHeight:         560,
+			StateKey:          "main",
+			TitleBarStyle:     mygo.TitleBarHidden,
+			HideWindowButtons: true,
+			Content:           ui.View(func() { appView(st, win) }),
 		})
 	})
 	if err := mygo.App.Run(); err != nil {

@@ -32,7 +32,7 @@ func TestVersionMatchesConfig(t *testing.T) {
 func TestDashboardView(t *testing.T) {
 	st := pages.NewState(nil)
 	tt := ui.NewTester(func() { pages.Dashboard(st) }, 980, 680)
-	if !tt.HasText("接口连通性检测") {
+	if !tt.HasText("连接检测") {
 		t.Errorf("missing dashboard title, texts %q", tt.Texts())
 	}
 	if !tt.HasText("GitHub API") || !tt.HasText("github.com") {
@@ -45,7 +45,7 @@ func TestDashboardView(t *testing.T) {
 
 func TestAppView(t *testing.T) {
 	st := pages.NewState(nil)
-	tt := ui.NewTester(func() { appView(st) }, 980, 680)
+	tt := ui.NewTester(func() { appView(st, nil) }, 980, 680)
 	for _, want := range []string{Title, "连接检测", "Hosts 管理", "检测记录", "关于应用"} {
 		if !tt.HasText(want) {
 			t.Errorf("missing %q, texts %q", want, tt.Texts())
@@ -65,7 +65,7 @@ func TestNoticeAtBottomWithMargins(t *testing.T) {
 	msg := "检测完成：正常 7 项，较慢 1 项，异常 1 项"
 	st.Message.Set(msg)
 	st.Tone.Set("ok")
-	tt := ui.NewTester(func() { appView(st) }, 980, 680)
+	tt := ui.NewTester(func() { appView(st, nil) }, 980, 680)
 	info, ok := tt.AccessByRole(ui.RoleStatus, msg)
 	if !ok {
 		t.Fatalf("notice %q not found", msg)
